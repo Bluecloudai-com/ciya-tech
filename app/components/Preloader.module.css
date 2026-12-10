@@ -1,0 +1,155 @@
+/*
+ * Timeline (ms from first paint)
+ *   0–1250     C bands draw in, outermost first, each starting 200ms after the last
+ *   ~1350      last band's fill has settled
+ *   1350–1940  C · I · Y · A rise in, 80ms apart
+ *   1940–2240  "technologies" fades in
+ *   2400       overlay exits (HOLD_MS in Preloader.tsx)
+ */
+.overlay {
+  --band-start: 100ms;
+  --band-stagger: 200ms;
+  --band-draw: 550ms;
+  --band-fill: 250ms;
+  --letters-start: 1350ms;
+  --letter-stagger: 80ms;
+  --letter-dur: 350ms;
+  --tagline-start: 1940ms;
+  --tagline-dur: 300ms;
+
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  /* Sampled from the logo PNGs so the mark sits seamlessly. */
+  background: #01001f;
+}
+
+.exiting {
+  pointer-events: none;
+  animation: overlay-exit 600ms cubic-bezier(0.7, 0, 0.84, 0) forwards;
+}
+
+@keyframes overlay-exit {
+  to {
+    opacity: 0;
+    transform: translateY(-100%);
+  }
+}
+
+.lockup {
+  display: flex;
+  align-items: center;
+  gap: clamp(16px, 3vw, 28px);
+}
+
+/* ---------- C mark ---------- */
+
+.mark {
+  width: auto;
+  height: clamp(72px, 14vw, 120px);
+  overflow: visible;
+}
+
+.band {
+  fill: url(#preloader-mark-gradient);
+  fill-rule: evenodd;
+  fill-opacity: 0;
+  stroke: url(#preloader-mark-gradient);
+  stroke-width: 5;
+  stroke-linejoin: round;
+  /* pathLength="1" on each path makes these values the full outline length. */
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  --delay: calc(var(--band-start) + var(--i) * var(--band-stagger));
+  animation:
+    band-draw var(--band-draw) cubic-bezier(0.65, 0, 0.35, 1) var(--delay) forwards,
+    band-fill var(--band-fill) ease-out calc(var(--delay) + var(--band-draw) - 150ms) forwards;
+}
+
+@keyframes band-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* Fill in and drop the stroke, which would otherwise thicken the band and
+   close the thin gaps between bands. */
+@keyframes band-fill {
+  to {
+    fill-opacity: 1;
+    stroke-opacity: 0;
+  }
+}
+
+/* ---------- Wordmark ---------- */
+
+.wordmark {
+  display: flex;
+  flex-direction: column;
+  font-family: Arial, Helvetica, sans-serif;
+  font-weight: 700;
+  color: #0a8cf2;
+  line-height: 1;
+}
+
+.name {
+  display: flex;
+  font-size: clamp(48px, 10vw, 88px);
+  letter-spacing: 0.01em;
+}
+
+.letter {
+  display: inline-block;
+  opacity: 0;
+  transform: translateY(0.35em);
+  animation: rise var(--letter-dur) cubic-bezier(0.22, 1, 0.36, 1)
+    calc(var(--letters-start) + var(--i) * var(--letter-stagger)) forwards;
+}
+
+@keyframes rise {
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.tagline {
+  margin-top: 0.35em;
+  font-size: clamp(14px, 2.6vw, 24px);
+  letter-spacing: 0.06em;
+  opacity: 0;
+  animation: fade-in var(--tagline-dur) ease-out var(--tagline-start) forwards;
+}
+
+@keyframes fade-in {
+  to {
+    opacity: 1;
+  }
+}
+
+/* ---------- Reduced motion ---------- */
+/* Show the finished lockup immediately with no movement. The component skips
+   the exit animation and removes the overlay directly after HOLD_MS. */
+@media (prefers-reduced-motion: reduce) {
+  .band,
+  .letter,
+  .tagline,
+  .exiting {
+    animation: none;
+  }
+
+  .band {
+    stroke-dashoffset: 0;
+    fill-opacity: 1;
+    stroke-opacity: 0;
+  }
+
+  .letter,
+  .tagline {
+    opacity: 1;
+    transform: none;
+  }
+}
