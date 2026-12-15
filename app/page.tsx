@@ -1,28 +1,31 @@
 import type { Metadata } from "next";
-import Image from "next/image";
+import { Hero } from "@/components/sections/Hero";
+import { ServicesIndex } from "@/components/sections/ServicesIndex";
+import { WhatYouGet } from "@/components/sections/WhatYouGet";
+import { ProcessTimeline } from "@/components/sections/ProcessTimeline";
+// import { TechList } from "@/components/sections/TechList";
+import { SelectedWork } from "@/components/sections/SelectedWork";
+import { ContactCta } from "@/components/sections/ContactCta";
+import { siteConfig } from "@/src/config/site";
 
 export const metadata: Metadata = {
-  title: "CIYA Technologies — Coming soon",
-  description: "Our new site is on its way.",
+  // `absolute` skips the "| Company" title template on the home page.
+  title: { absolute: `${siteConfig.name}: websites, apps, SEO and AI development` },
+  description: siteConfig.description,
+  alternates: { canonical: "/" },
 };
 
-export default function Home() {
+export default function HomePage() {
   return (
-    <main className="flex min-h-screen flex-1 flex-col items-center justify-center gap-6 bg-[#01001f] px-6 text-center">
-      <Image
-        src="/ciya-c-mark.png"
-        alt="CIYA Technologies"
-        width={410}
-        height={472}
-        preload
-        className="h-auto w-16 sm:w-20"
-      />
-      <h1 className="font-[Arial,Helvetica,sans-serif] text-5xl font-bold tracking-tight text-[#EB3647] sm:text-7xl">
-        Coming soon
-      </h1>
-      <p className="max-w-md text-base text-[#f0f0f0]/70 sm:text-lg">
-        We&rsquo;re building something new. Check back shortly.
-      </p>
-    </main>
+    <>
+      <Hero />
+      {/* Extra top padding leaves room for the hero terminal that overlaps it. */}
+      <ServicesIndex className="lg:pt-52" />
+      <WhatYouGet />
+      <ProcessTimeline />
+      {/* <TechList /> */}
+      {siteConfig.features.portfolio && <SelectedWork />}
+      <ContactCta />
+    </>
   );
 }

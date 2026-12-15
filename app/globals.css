@@ -1,26 +1,188 @@
 @import "tailwindcss";
 
+/*
+ * Brand palette — copied verbatim from brand-theme/theme.md.
+ * This block is the only place a hex value may appear in the codebase.
+ */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --brand-blue-cloud: #1667b7;
+  --brand-moonstone: #43bdcc;
+  --brand-giants-orange: #f96624;
+  --brand-emerald: #09d196;
+  --brand-rebecca-purple: #672f9b;
+  --brand-jonquil: #f9c90f;
+  --brand-red: #eb3647;
+  --brand-bg-dark: #090141;
+  --brand-bg-light: #f0f0f0;
+  /* Logo blue: not in theme.md. Sampled from public/ciya-wordmark.png (and the
+     start of the C-mark gradient) so the text lockup matches the logo files.
+     Used only for the logotype, which WCAG exempts from contrast rules. */
+  --brand-logo: #0a8cf2;
+
+  /* Blue shades from the theme.md scales, used for section backgrounds. */
+  --brand-green-blue-100: #041425;
+  --brand-green-blue-200: #092949;
+  --brand-green-blue-700: #5ba3ec;
+}
+
+/*
+ * Section backgrounds alternate between two bright blues (see @layer base).
+ * Contrast, light mode (Background Dark text):
+ *   section A  Moonstone:      text 8.60, muted 5.71
+ *   section B  Green Blue 700: text 7.23, muted 4.93
+ * Green Blue links fail on both (3.6 or less), so links inside sections use
+ * Background Dark and rely on their underline. Muted text and borders are
+ * re-mixed against each section's own colour.
+ */
+:root {
+  --section-a: var(--brand-moonstone);
+  --section-b: var(--brand-green-blue-700);
+  --section-link: var(--brand-bg-dark);
+}
+
+/* Dark mode: Green Blue 100 / 200. Light text 16.28 / 12.93; Moonstone links 8.30 / 6.59. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --section-a: var(--brand-green-blue-100);
+    --section-b: var(--brand-green-blue-200);
+    --section-link: var(--brand-moonstone);
+  }
+}
+
+/*
+ * Semantic tokens — light mode (default).
+ * Contrast (WCAG AA, normal text needs 4.5:1):
+ *   foreground  bg-dark on white          19.23:1
+ *   primary     blue-cloud on white        5.74:1  (links, accent text)
+ *   on-primary  bg-light on blue-cloud     5.04:1
+ *   highlight   bg-dark on red (pink)      4.72:1  (primary button labels)
+ */
+:root {
+  --background: white;
+  --foreground: var(--brand-bg-dark);
+  --primary: var(--brand-blue-cloud);
+  --primary-foreground: var(--brand-bg-light);
+  /* Text-safe accent. Moonstone is only 1.96:1 on bg-light, so blue-cloud is
+     used for accent text here and moonstone is kept for decoration. */
+  --accent-text: var(--brand-blue-cloud);
+  --accent: var(--brand-moonstone);
+  /* Highlight ("pink") = Red (Pantone). Used for CTAs, icons and markers.
+     As text it is 3.58:1 on bg-light (fails AA for small text), so it is only
+     used as text on bg-dark (4.72:1). Labels on it use bg-dark (4.72:1). */
+  --highlight: var(--brand-red);
+  --highlight-foreground: var(--brand-bg-dark);
+
+  /* Derived tokens (theme.md has no surface / muted / border colours): */
+  /* Alternate section background: Background Light itself (bg is white). */
+  --surface: var(--brand-bg-light);
+  /* Secondary text: foreground at 75% over the background (≈ 8:1). */
+  --muted: color-mix(in oklab, var(--foreground) 75%, var(--background));
+  /* Hairline borders: foreground at 12% over the background. */
+  --border: color-mix(in oklab, var(--foreground) 12%, var(--background));
+}
+
+/* Dark mode — theme.md supplies both background roles, so both modes exist. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: var(--brand-bg-dark);
+    --foreground: var(--brand-bg-light);
+    /* Blue-cloud is 3.35:1 on bg-dark (fails for text), so accent text
+       switches to moonstone (8.60:1). Buttons keep blue-cloud + bg-light. */
+    --accent-text: var(--brand-moonstone);
+    /* Card surface: bg-dark lifted 6% toward bg-light. */
+    --surface: color-mix(in oklab, var(--brand-bg-dark), var(--brand-bg-light) 6%);
+  }
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-surface: var(--surface);
+  --color-muted: var(--muted);
+  --color-border: var(--border);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-accent: var(--accent);
+  --color-accent-text: var(--accent-text);
+  --color-highlight: var(--highlight);
+  --color-highlight-foreground: var(--highlight-foreground);
+
+  /* Fixed brand colours, for sections that are always dark (hero, CTA). */
+  --color-brand-dark: var(--brand-bg-dark);
+  --color-brand-light: var(--brand-bg-light);
+  --color-brand-blue: var(--brand-blue-cloud);
+  --color-brand-moonstone: var(--brand-moonstone);
+  --color-brand-emerald: var(--brand-emerald);
+  --color-brand-orange: var(--brand-giants-orange);
+  --color-brand-purple: var(--brand-rebecca-purple);
+  --color-brand-jonquil: var(--brand-jonquil);
+  --color-brand-red: var(--brand-red);
+  --color-brand-logo: var(--brand-logo);
+
+  --font-sans: var(--font-brand);
+  --font-display: var(--font-brand);
+  --font-mono: var(--font-code);
+
+  /* Used by the service animations (chat bubbles appearing). */
+  --animate-fade-up: fade-up 300ms ease-out;
+  @keyframes fade-up {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+  }
+
+  /* One shape system: square corners, 1px borders, no shadows. */
+  --radius-none: 0;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  scroll-behavior: smooth;
+  color-scheme: light dark;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+}
+
+/* In the base layer so utility classes can still override it. */
+@layer base {
+  /* Top-level page sections alternate blue shades. A section that sets its
+     own background utility (e.g. the dark process section) keeps it. */
+  main > section:nth-of-type(odd) {
+    --section-bg: var(--section-a);
+  }
+  main > section:nth-of-type(even) {
+    --section-bg: var(--section-b);
+  }
+  main > section {
+    background-color: var(--section-bg);
+    --accent-text: var(--section-link);
+    --muted: color-mix(in oklab, var(--foreground) 75%, var(--section-bg));
+    --border: color-mix(in oklab, var(--foreground) 20%, var(--section-bg));
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-brand);
+    letter-spacing: -0.02em;
+  }
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent-text);
+  outline-offset: 3px;
+}
+
+::selection {
+  background: var(--highlight);
+  color: var(--highlight-foreground);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
 }
